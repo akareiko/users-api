@@ -25,6 +25,7 @@ export interface RefreshTokensTable {
 export type User = Selectable<UsersTable>
 export type NewUser = Insertable<UsersTable>
 export type UserUpdate = Updateable<UsersTable>
+export type PublicUser = Omit<User, 'password_hash'>
 
 export type RefreshToken = Selectable<RefreshTokensTable>
 export type NewRefreshToken = Insertable<RefreshTokensTable>
