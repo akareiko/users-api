@@ -47,6 +47,3 @@ export class UsersService {
         return result
     }
 }
-
-//message for NotFound
-//
