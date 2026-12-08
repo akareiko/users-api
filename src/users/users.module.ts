@@ -8,6 +8,6 @@ import { DatabaseModule } from '../database/database.module.js';
     imports: [DatabaseModule],
     controllers: [UsersController],
     providers: [UsersService, UsersRepository],
-    exports: [],
+    exports: [UsersService],
 })
 export class UsersModule {}
