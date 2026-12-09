@@ -6,9 +6,10 @@ import bcrypt from "bcrypt"
 import { JwtService } from "@nestjs/jwt"
 import { ConfigService } from "@nestjs/config"
 import { RefreshTokensRepository } from "./refresh_tokens.repository.js";
-import { JwtPayload } from "./jwt-payload.js";
+import type { JwtPayload, TokenPair } from "./jwt-payload.js";
 import { createHash, randomUUID } from "crypto";
 import { Env } from "../config/env.schema.js";
+import { RefreshTokenDto } from "./refresh_token.dto.js";
 
 @Injectable()
 export class AuthService {
@@ -18,12 +19,41 @@ export class AuthService {
         return this.usersService.create(user.login, user.password)
     }
 
-    async login(dto: CreateUserDto): Promise<{accessToken: string, refreshToken: string}> {
+    async login(dto: CreateUserDto): Promise<TokenPair> {
         const user = await this.usersService.findByLoginWithHash(dto.login)
         if(user === undefined) throw new UnauthorizedException('Invalid login or password')
         const passwordMatches = await bcrypt.compare(dto.password, user.password_hash)
         if(!passwordMatches) throw new UnauthorizedException('Invalid login or password')
         const payload = {sub: user.id}
+        const result = await this.issueTokens(payload)
+        return result
+    }
+
+    async me(sub: number): Promise<PublicUser> {
+        return this.usersService.findById(sub)
+    }
+
+    async refresh(dto: RefreshTokenDto): Promise<TokenPair> {
+        try {
+            await this.jwtService.verifyAsync<JwtPayload>(dto.refreshToken, {
+                secret: this.config.get('JWT_REFRESH_SECRET', {infer: true})
+            })
+        } catch {
+            throw new UnauthorizedException()
+        }
+        const tokenHash = createHash('sha256').update(dto.refreshToken).digest('hex')
+        const result = await this.refreshTokensRepository.findByHash(tokenHash)
+        if(result === undefined) throw new UnauthorizedException()
+        if(result.revoked_at !== null) {
+            await this.refreshTokensRepository.revokeAll(result.user_id)
+            throw new UnauthorizedException()
+        } 
+        const payload = {sub: result.user_id}
+        await this.refreshTokensRepository.revoke(result.id)
+        return this.issueTokens(payload)
+    }
+
+    private async issueTokens(payload: JwtPayload): Promise<TokenPair> {
         const accessToken = await this.jwtService.signAsync<JwtPayload>(payload, {
             secret: this.config.get('JWT_ACCESS_SECRET', {infer: true}),
             expiresIn: this.config.get('JWT_ACCESS_EXPIRES_IN', {infer: true})
@@ -41,14 +71,6 @@ export class AuthService {
         })
         return {accessToken, refreshToken}
     }
-
-    async me(sub: number): Promise<PublicUser> {
-        return this.usersService.findById(sub)
-    }
-
-    // async refresh(token: ): Promise<void> {
-        
-    // }
 
     // async logout(): Promise<void> {
 

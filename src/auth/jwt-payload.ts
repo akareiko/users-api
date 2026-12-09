@@ -6,3 +6,5 @@ export interface JwtPayload {
 }
 
 export type AuthenticatedRequest = Request & {user: JwtPayload}
+
+export type TokenPair = { accessToken: string, refreshToken: string }
