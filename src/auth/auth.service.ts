@@ -42,6 +42,10 @@ export class AuthService {
         return {accessToken, refreshToken}
     }
 
+    async me(sub: number): Promise<PublicUser> {
+        return this.usersService.findById(sub)
+    }
+
     // async refresh(token: ): Promise<void> {
         
     // }
