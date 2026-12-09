@@ -1,9 +1,11 @@
-import { Controller, Get, Param, Body, Patch, Delete, HttpCode, Query, ParseIntPipe } from '@nestjs/common'
+import { UseGuards, Controller, Get, Param, Body, Patch, Delete, HttpCode, Query, ParseIntPipe } from '@nestjs/common'
 import { UsersService } from './users.service.js'
 import { UpdateUserDto } from './update-user.dto.js'
 import type { PublicUser } from '../database/database.js'
 import { PaginationQueryDto } from './pagination-query.dto.js'
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js'
 
+@UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
     constructor(private readonly usersService: UsersService) {}
