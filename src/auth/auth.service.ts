@@ -72,7 +72,10 @@ export class AuthService {
         return {accessToken, refreshToken}
     }
 
-    // async logout(): Promise<void> {
-
-    // }
+    async logout(dto: RefreshTokenDto): Promise<void> {
+        const tokenHash = createHash('sha256').update(dto.refreshToken).digest('hex')
+        const result = await this.refreshTokensRepository.findByHash(tokenHash)
+        if(result === undefined) return
+        await this.refreshTokensRepository.revoke(result.id)
+    }
 }

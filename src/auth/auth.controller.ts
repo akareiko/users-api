@@ -28,4 +28,9 @@ export class AuthController {
     refresh(@Body() dto: RefreshTokenDto): Promise<TokenPair> {
         return this.authService.refresh(dto)
     }
+    @Post('logout')
+    @HttpCode(204)
+    logout(@Body() dto: RefreshTokenDto): Promise<void> {
+        return this.authService.logout(dto)
+    }
 }
