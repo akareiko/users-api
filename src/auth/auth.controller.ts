@@ -1,4 +1,4 @@
-import { Controller, Post, Body } from "@nestjs/common";
+import { Controller, Post, Body, HttpCode } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { CreateUserDto } from "../users/create-user.dto.js";
 
@@ -8,5 +8,10 @@ export class AuthController {
     @Post('register')
     register(@Body() user: CreateUserDto) {
         return this.authService.register(user)
+    }
+    @Post('login')
+    @HttpCode(200)
+    login(@Body() user: CreateUserDto) {
+        return this.authService.login(user)
     }
 }

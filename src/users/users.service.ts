@@ -23,9 +23,8 @@ export class UsersService {
         if (result === undefined) throw new NotFoundException('User not found')
         return this.toPublic(result)
     }
-    async findByLoginWithHash(login: string): Promise<User> {
+    async findByLoginWithHash(login: string): Promise<User | undefined> {
         const result = await this.usersRepository.findByLogin(login)
-        if (result === undefined) throw new NotFoundException('User not found')
         return result
     }
     async softDelete(id: number): Promise<void> {
