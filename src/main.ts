@@ -2,15 +2,13 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config'
 import type { Env } from './config/env.schema.js'
-import { ValidationPipe } from '@nestjs/common'
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { configureApp } from './configure-app.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config: ConfigService<Env, true> = app.get(ConfigService)
-  app.useGlobalPipes(new ValidationPipe({whitelist: true, forbidNonWhitelisted: true, transform: true}))
-  app.useGlobalFilters(new AllExceptionsFilter())
+  configureApp(app)
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Users API')
     .setDescription('Homework 1')
