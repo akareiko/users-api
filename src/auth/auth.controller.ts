@@ -5,7 +5,9 @@ import { JwtAuthGuard } from "./jwt-auth.guard.js";
 import type { AuthenticatedRequest, TokenPair } from "./jwt-payload.js";
 import { RefreshTokenDto } from "./refresh_token.dto.js";
 import type { PublicUser } from "../database/database.js";
+import { ApiBearerAuth, ApiProperty, ApiTags } from "@nestjs/swagger";
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) {}
@@ -19,6 +21,7 @@ export class AuthController {
         return this.authService.login(dto)
     }
     @Get('me')
+    @ApiBearerAuth()
     @UseGuards(JwtAuthGuard)
     me(@Req() req: AuthenticatedRequest): Promise<PublicUser> {
         return this.authService.me(req.user.sub)

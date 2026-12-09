@@ -4,7 +4,10 @@ import { UpdateUserDto } from './update-user.dto.js'
 import type { PublicUser } from '../database/database.js'
 import { PaginationQueryDto } from './pagination-query.dto.js'
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js'
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
 
+@ApiTags('auth')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
